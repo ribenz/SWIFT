@@ -1,20 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 # Configure the optional Kokkos target and check the installed backend.
 AC_DEFUN([SWIFT_CHECK_KOKKOS], [
-AC_ARG_WITH([kokkos],
-  [AS_HELP_STRING([--with-kokkos=PREFIX], [build the Kokkos target using an installed Kokkos (default: no)])],
-  [with_kokkos="$withval"], [with_kokkos="no"])
-AC_ARG_WITH([kokkos-backend],
-  [AS_HELP_STRING([--with-kokkos-backend=serial|cuda], [Kokkos execution backend (default: serial)])],
-  [with_kokkos_backend="$withval"], [with_kokkos_backend="serial"])
-AC_ARG_WITH([kokkos-cuda-arch],
-  [AS_HELP_STRING([--with-kokkos-cuda-arch=ARCH],
-    [target architecture matching the installed Kokkos (required for the CUDA backend, e.g. sm_80)])],
-  [with_kokkos_cuda_arch="$withval"], [with_kokkos_cuda_arch=""])
-AC_ARG_VAR([KOKKOS_CPPFLAGS], [additional Kokkos include/preprocessor flags])
-AC_ARG_VAR([KOKKOS_CXXFLAGS], [additional Kokkos C++ compiler flags])
-AC_ARG_VAR([KOKKOS_LDFLAGS], [additional Kokkos linker search flags])
-AC_ARG_VAR([KOKKOS_LIBS], [Kokkos libraries (default: -lkokkoscore -ldl -lpthread, plus -lcuda for CUDA)])
 have_kokkos="no"
 AS_IF([test "x$with_kokkos" != "xno"], [
   AS_CASE([$with_kokkos], [/*], [],
@@ -31,7 +17,7 @@ AS_IF([test "x$with_kokkos" != "xno"], [
   ])
   AS_IF([test "x$with_kokkos_backend" = "xcuda"], [
     AS_CASE([$with_kokkos_cuda_arch], [""|yes|no],
-      [AC_MSG_ERROR([Kokkos CUDA requires --with-kokkos-cuda-arch=ARCH matching the installed Kokkos])])
+      [AC_MSG_ERROR([expected --with-kokkos-cuda-arch=ARCH (e.g. native or sm_80)])])
     KOKKOS_CXXFLAGS="-std=c++20 --extended-lambda --expt-relaxed-constexpr -arch=$with_kokkos_cuda_arch $KOKKOS_CXXFLAGS"
   ], [KOKKOS_CXXFLAGS="-std=c++20 $KOKKOS_CXXFLAGS"])
   swift_kokkos_save_CPPFLAGS="$CPPFLAGS"
@@ -52,7 +38,10 @@ AS_IF([test "x$with_kokkos" != "xno"], [
 #error Kokkos was not built with CUDA
 #endif
 static_assert(std::is_same_v<Kokkos::DefaultExecutionSpace, Kokkos::Cuda>);
-]], [[]])], [], [AC_MSG_FAILURE([CUDA Kokkos headers/compiler mismatch; set CXX to nvcc_wrapper and inspect config.log])])
+]], [[]])], [], [
+      AC_MSG_FAILURE([cannot compile Kokkos CUDA for $with_kokkos_cuda_arch.
+Check CXX (nvcc_wrapper) and set --with-kokkos-cuda-arch=ARCH if no GPU is visible.])
+    ])
   ], [
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <Kokkos_Core.hpp>

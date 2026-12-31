@@ -1002,7 +1002,34 @@ AC_ARG_WITH([cuda-arch],
    [with_cuda_arch="native"]
 )
 
-# Check for the optional Kokkos backend.
+# Optional Kokkos backend.
+AC_ARG_WITH([kokkos],
+   [AS_HELP_STRING([--with-kokkos=PREFIX],
+      [build with an installed Kokkos (default: no)]
+   )],
+   [with_kokkos="$withval"],
+   [with_kokkos="no"]
+)
+AC_ARG_WITH([kokkos-backend],
+   [AS_HELP_STRING([--with-kokkos-backend=serial|cuda],
+      [Kokkos execution backend (default: serial)]
+   )],
+   [with_kokkos_backend="$withval"],
+   [with_kokkos_backend="serial"]
+)
+AC_ARG_WITH([kokkos-cuda-arch],
+   [AS_HELP_STRING([--with-kokkos-cuda-arch=ARCH],
+      [CUDA architecture for Kokkos (default: native). Set this explicitly
+       when no GPU is visible, e.g. sm_80.]
+   )],
+   [with_kokkos_cuda_arch="$withval"],
+   [with_kokkos_cuda_arch="native"]
+)
+AC_ARG_VAR([KOKKOS_CPPFLAGS], [additional Kokkos include/preprocessor flags])
+AC_ARG_VAR([KOKKOS_CXXFLAGS], [additional Kokkos C++ compiler flags])
+AC_ARG_VAR([KOKKOS_LDFLAGS], [additional Kokkos linker search flags])
+AC_ARG_VAR([KOKKOS_LIBS], [Kokkos libraries (default: -lkokkoscore -ldl -lpthread, plus -lcuda for CUDA)])
+
 SWIFT_CHECK_KOKKOS
 
 # Check for CUDA

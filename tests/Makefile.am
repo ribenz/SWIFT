@@ -37,7 +37,7 @@ TESTS = testGreetings testMaths testReading.sh testKernel testKernelLongGrav \
 	    testLog testDistance testTimeline
 
 # List of test programs to compile
-swift_test_programs = testGreetings testReading testTimeIntegration testKernelLongGrav \
+check_PROGRAMS = testGreetings testReading testTimeIntegration testKernelLongGrav \
 		 testActivePair test27cells test27cells_subset test125cells testParser \
          testKernel testFFT testInteractions testMaths testRandom testExp \
          testSymmetry testDistance testThreadpool testRandomSpacing testErfc \
@@ -49,8 +49,6 @@ swift_test_programs = testGreetings testReading testTimeIntegration testKernelLo
 		 testHashmap testAtomic testHydroMPIrules testGravitySpeed testNeutrinoCosmology \
 		 testNeutrinoFermiDirac testLog testTimeline
 
-check_PROGRAMS = $(swift_test_programs)
-
 if HAVEKOKKOS
 TESTS += testKokkos
 check_PROGRAMS += testKokkos
@@ -61,8 +59,8 @@ testKokkos_LDFLAGS = $(KOKKOS_LDFLAGS)
 testKokkos_LDADD = ../src/libswift_kokkos.la
 endif
 
-# Rebuild tests that use the simulation library when SWIFT is updated.
-$(swift_test_programs): ../src/.libs/libswiftsim.a
+# Rebuild tests when SWIFT is updated.
+$(check_PROGRAMS): ../src/.libs/libswiftsim.a
 
 # Sources for the individual programs
 testGreetings_SOURCES = testGreetings.c
